@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Blackpine, la démo</title>
+<meta name="claude:search" content="Page du jeu Blackpine, un jeu de sniper solo en forêt de montagne pour Windows. Elle montre de vraies images du jeu, permet de viser dans la lunette, et donne le téléchargement gratuit de la démo avec les étapes d'installation.">
+<meta name="description" content="Jeu de sniper solo, en montagne. Démo gratuite pour Windows.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="Blackpine">
+<meta property="og:description" content="Jeu de sniper solo, en montagne. Démo gratuite pour Windows.">
+<meta property="og:image" content="https://docodo10.github.io/Horror-game-/img/fusil.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..600&display=swap">
+<style>
+:root{--papier:#fdf8ec;--encre:#0a1230;--doux:#4a5271;--azur:#1159b0;--or:#ffd23f;--marge:clamp(20px,5vw,72px);color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--papier);color:var(--encre);font:500 17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
+img{display:block;width:100%;height:100%;object-fit:cover}
+h1,h2{font-weight:600;font-stretch:118%;line-height:1.05;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+
+/* La scène : deux images du jeu prises au même endroit, avant et pendant la visée. */
+.scene{position:relative;height:min(100svh,62vw);min-height:560px;overflow:hidden;background:#11161f;color:#fff;user-select:none;-webkit-user-select:none}
+.scene img{position:absolute;inset:0;pointer-events:none}
+.scene .lunette{opacity:0;transition:opacity .16s linear}
+.scene .fusil{transition:transform .22s cubic-bezier(.3,0,.2,1)}
+.scene.vise .lunette{opacity:1}
+.scene.vise .fusil{transform:scale(1.06)}
+.scene::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(to top,rgba(8,12,24,.86),rgba(8,12,24,.5) 45%,transparent);pointer-events:none;transition:opacity .16s linear}
+.scene.vise::after{opacity:.55}
+.haut{position:absolute;z-index:2;inset:auto 0 0;padding-inline:var(--marge);padding-block:0 clamp(28px,5vh,56px);display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(44px,8vw,104px);letter-spacing:-.01em}
+.haut p{margin-top:8px;font-size:clamp(17px,1.5vw,20px)}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.bouton{border:0;font-family:inherit;cursor:pointer;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;min-height:56px;padding-inline:28px;border-radius:4px;background:var(--azur);color:#fff;font-weight:600;font-size:18px;text-decoration:none;transition:background-color .12s linear}
+.bouton:hover{background:#0c478f}
+.viser{border:2px solid rgba(255,255,255,.75);background:rgba(8,12,24,.45);color:#fff;font:600 18px Archivo,Arial,sans-serif;font-family:inherit;cursor:pointer}
+.viser:hover{background:rgba(8,12,24,.75)}
+.vise .viser{background:var(--or);border-color:var(--or);color:var(--encre)}
+
+.vues{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:var(--papier);padding-block:4px}
+.vues figure{aspect-ratio:16/9;overflow:hidden}
+.vues .large{grid-column:1/-1;aspect-ratio:21/9}
+
+.pose{padding-inline:var(--marge);padding-block:clamp(56px,9vw,112px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px clamp(32px,6vw,96px);align-items:start}
+h2{font-size:clamp(30px,3.6vw,48px)}
+.pose .bouton{margin-top:28px}
+.poids{margin-top:12px;color:var(--doux);font-size:16px}
+ol{list-style:none;padding:0;counter-reset:n}
+li{counter-increment:n;display:grid;grid-template-columns:44px 1fr;padding-block:18px;border-top:1px solid #d9d3c2}
+li:last-child{border-bottom:1px solid #d9d3c2}
+li::before{content:counter(n);font-weight:600;color:var(--azur);font-variant-numeric:tabular-nums}
+@media (max-width:760px){
+  .scene{height:88svh;min-height:520px}
+  .scene .fusil{object-position:72% 50%}
+  .haut{align-items:start;flex-direction:column}
+  .actions{width:100%}.actions>*{flex:1 1 auto;justify-content:center;padding-inline:20px}
+  .vues{grid-template-columns:1fr}.vues .large{aspect-ratio:16/9}
+  .pose{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="scene" id="scene">
+  <img class="fusil" src="img/fusil.jpg" alt="Vue à la première personne : le fusil de précision, dans la forêt">
+  <img class="lunette" src="img/lunette.jpg" alt="">
+  <div class="haut">
+    <div>
+      <h1>BLACKPINE</h1>
+      <p>Un fusil, une vallée, une escouade qui te cherche.</p>
+    </div>
+    <div class="actions">
+      <button class="bouton viser" id="viser" type="button" aria-pressed="false">Viser</button>
+      <button class="bouton prendre" type="button">Télécharger la démo</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="pose" id="installer">
+    <div>
+      <h2>Jouer</h2>
+      <button class="bouton prendre" type="button">Télécharger la démo</button>
+      <p class="poids">Windows, 831 Mo, gratuit</p>
+      <p class="poids" id="etat" role="status"></p>
+    </div>
+    <ol>
+      <li>Clic droit sur le zip, puis « Extraire tout ».</li>
+      <li>Ouvre le dossier BLACKPINE, lance BLACKPINE.exe.</li>
+      <li>Si Windows bloque : « Informations complémentaires », puis « Exécuter quand même ».</li>
+      <li>Le premier lancement peut rester figé une à deux minutes.</li>
+    </ol>
+  </section>
+</main>
+<script>
+// Clic droit maintenu, comme dans le jeu ; le bouton sert au doigt et au clavier.
+const scene = document.getElementById('scene'), viser = document.getElementById('viser');
+const mettre = v => { scene.classList.toggle('vise', v); viser.setAttribute('aria-pressed', v); viser.textContent = v ? 'Relâcher' : 'Viser'; };
+viser.addEventListener('click', () => mettre(!scene.classList.contains('vise')));
+scene.addEventListener('contextmenu', e => e.preventDefault());
+scene.addEventListener('pointerdown', e => { if (e.button === 2) mettre(true); });
+addEventListener('pointerup', e => { if (e.button === 2) mettre(false); });
+
+// GitHub refuse les fichiers de plus de 100 Mo : le zip est en neuf morceaux, recollés ici.
+const MORCEAUX = 9, TAILLE = 830505733;
+const SOURCE = 'https://raw.githubusercontent.com/docodo10/Horror-game-/blackpine/blackpine/jeu/v3.0';
+const boutons = document.querySelectorAll('.prendre'), etat = document.getElementById('etat');
+const dire = (bouton, ligne) => { boutons.forEach(b => b.textContent = bouton); etat.textContent = ligne; };
+let encours = null;
+async function morceau(k, compte) {
+  for (let essai = 1; ; essai++) {
+    let lu = 0;
+    try {
+      const r = await fetch(SOURCE + k, { signal: encours.signal });
+      if (!r.ok) throw new Error(r.status);
+      const flux = r.body.pipeThrough(new TransformStream({ transform(c, s) { lu += c.length; compte(c.length); s.enqueue(c); } }));
+      return await new Response(flux).blob();
+    } catch (e) {
+      compte(-lu);
+      if (encours.signal.aborted || essai === 4) throw e;
+      await new Promise(f => setTimeout(f, 2000 * essai));
+    }
+  }
+}
+async function prendre() {
+  if (encours) { encours.abort(); return; }
+  encours = new AbortController();
+  let recu = 0;
+  const compte = n => { recu += n; dire(`${Math.floor(recu / TAILLE * 100)} %, annuler`, 'Garde cette page ouverte.'); };
+  compte(0);
+  try {
+    const parts = [];
+    for (let k = 0; k < MORCEAUX; k++) parts.push(await morceau(k, compte));
+    const zip = new Blob(parts, { type: 'application/zip' });
+    if (zip.size !== TAILLE) throw new Error('taille');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(zip); a.download = 'BLACKPINE_demo_v3.zip'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 600000);
+    dire('Télécharger la démo', 'Terminé : le zip est dans tes téléchargements.');
+  } catch (e) {
+    dire('Télécharger la démo', encours.signal.aborted ? 'Annulé.' : 'La connexion a coupé. Réessaie.');
+  }
+  encours = null;
+}
+boutons.forEach(b => b.addEventListener('click', prendre));
+</script>
+</body>
+</html>
