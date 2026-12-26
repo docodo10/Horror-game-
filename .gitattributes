@@ -1,0 +1,4 @@
+* -text
+.gitattributes export-ignore
+.nojekyll export-ignore
+docs export-ignore

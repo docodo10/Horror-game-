@@ -1,0 +1,9 @@
+BLACKPINE - Demo solo (Windows)
+
+1. Clic droit sur le zip, puis "Extraire tout".
+2. Double-clique sur JOUER.bat. La premiere fois, il prepare le jeu (une a deux minutes).
+3. Si Windows bloque : "Informations complementaires", puis "Executer quand meme".
+4. Le premier lancement peut rester fige une a deux minutes.
+
+Il faut 3 Go libres. Commandes, auteurs et licences : dossier Jeu\BLACKPINE,
+fichiers LISEZMOI.txt et CREDITS.

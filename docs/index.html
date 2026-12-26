@@ -75,7 +75,7 @@ li::before{content:counter(n);font-weight:600;color:var(--azur);font-variant-num
     </div>
     <div class="actions">
       <button class="bouton viser" id="viser" type="button" aria-pressed="false">Viser</button>
-      <button class="bouton prendre" type="button">Télécharger la démo</button>
+      <a class="bouton" href="https://github.com/docodo10/Horror-game-/archive/refs/heads/blackpine.zip">Télécharger la démo</a>
     </div>
   </div>
 </header>
@@ -84,13 +84,12 @@ li::before{content:counter(n);font-weight:600;color:var(--azur);font-variant-num
   <section class="pose" id="installer">
     <div>
       <h2>Jouer</h2>
-      <button class="bouton prendre" type="button">Télécharger la démo</button>
-      <p class="poids">Windows, 831 Mo, gratuit</p>
-      <p class="poids" id="etat" role="status"></p>
+      <a class="bouton" href="https://github.com/docodo10/Horror-game-/archive/refs/heads/blackpine.zip">Télécharger la démo</a>
+      <p class="poids">Windows, 831 Mo, 4 Go libres, gratuit</p>
     </div>
     <ol>
       <li>Clic droit sur le zip, puis « Extraire tout ».</li>
-      <li>Ouvre le dossier BLACKPINE, lance BLACKPINE.exe.</li>
+      <li>Double-clique sur JOUER.bat. Il prépare le jeu, puis le lance.</li>
       <li>Si Windows bloque : « Informations complémentaires », puis « Exécuter quand même ».</li>
       <li>Le premier lancement peut rester figé une à deux minutes.</li>
     </ol>
@@ -104,49 +103,6 @@ viser.addEventListener('click', () => mettre(!scene.classList.contains('vise')))
 scene.addEventListener('contextmenu', e => e.preventDefault());
 scene.addEventListener('pointerdown', e => { if (e.button === 2) mettre(true); });
 addEventListener('pointerup', e => { if (e.button === 2) mettre(false); });
-
-// GitHub refuse les fichiers de plus de 100 Mo : le zip est en neuf morceaux, recollés ici.
-const MORCEAUX = 9, TAILLE = 830505733;
-const SOURCE = 'https://raw.githubusercontent.com/docodo10/Horror-game-/blackpine/blackpine/jeu/v3.0';
-const boutons = document.querySelectorAll('.prendre'), etat = document.getElementById('etat');
-const dire = (bouton, ligne) => { boutons.forEach(b => b.textContent = bouton); etat.textContent = ligne; };
-let encours = null;
-async function morceau(k, compte) {
-  for (let essai = 1; ; essai++) {
-    let lu = 0;
-    try {
-      const r = await fetch(SOURCE + k, { signal: encours.signal });
-      if (!r.ok) throw new Error(r.status);
-      const flux = r.body.pipeThrough(new TransformStream({ transform(c, s) { lu += c.length; compte(c.length); s.enqueue(c); } }));
-      return await new Response(flux).blob();
-    } catch (e) {
-      compte(-lu);
-      if (encours.signal.aborted || essai === 4) throw e;
-      await new Promise(f => setTimeout(f, 2000 * essai));
-    }
-  }
-}
-async function prendre() {
-  if (encours) { encours.abort(); return; }
-  encours = new AbortController();
-  let recu = 0;
-  const compte = n => { recu += n; dire(`${Math.floor(recu / TAILLE * 100)} %, annuler`, 'Garde cette page ouverte.'); };
-  compte(0);
-  try {
-    const parts = [];
-    for (let k = 0; k < MORCEAUX; k++) parts.push(await morceau(k, compte));
-    const zip = new Blob(parts, { type: 'application/zip' });
-    if (zip.size !== TAILLE) throw new Error('taille');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(zip); a.download = 'BLACKPINE_demo_v3.zip'; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 600000);
-    dire('Télécharger la démo', 'Terminé : le zip est dans tes téléchargements.');
-  } catch (e) {
-    dire('Télécharger la démo', encours.signal.aborted ? 'Annulé.' : 'La connexion a coupé. Réessaie.');
-  }
-  encours = null;
-}
-boutons.forEach(b => b.addEventListener('click', prendre));
 </script>
 </body>
 </html>
